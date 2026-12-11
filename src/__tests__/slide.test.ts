@@ -4,8 +4,8 @@ import {
     moveSlide,
     setSlideBackgroundColor,
     clearSlideBackground,
-} from '../index';
-import type { Presentation, Slide } from '../index';
+} from '../index.ts';
+import type { Presentation, Slide } from '../index.ts';
 
 function makeSlide(id: string): Slide {
     return {

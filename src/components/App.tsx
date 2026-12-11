@@ -1,27 +1,40 @@
-import type { Presentation } from '../types/presentation';
+import { useSelector } from 'react-redux';
 import { useHistoryUI } from '../hooks/useHistoryUI';
-import { usePreviewDialog } from '../hooks/usePreviewDialog';
+import { useAppDispatch } from '../store/hooks';
+import { setPreviewMode } from '../store/slices/presentationSlice';
+import { getIsPreviewMode, getPresentation } from '../store/slices/selectors';
 import { PreviewOverlay } from './PreviewOverlay';
 import { SlideList } from './SlideList';
 import { Toolbar } from './Toolbar';
 import { Workspace } from './Workspace';
 import styles from './App.module.css';
 
-type AppProps = {
-  presentation: Presentation;
-};
-
-function App({ presentation }: AppProps) {
-  const { isOpen, open, close } = usePreviewDialog();
+function App() {
+  const presentation = useSelector(getPresentation);
+  const isPreviewMode = useSelector(getIsPreviewMode);
+  const dispatch = useAppDispatch();
   const history = useHistoryUI();
 
-  if (isOpen) {
-    return <PreviewOverlay presentation={presentation} onClose={close} />;
+  if (!presentation) {
+    return <p>Загрузка…</p>;
+  }
+
+  if (isPreviewMode) {
+    return (
+      <PreviewOverlay
+        presentation={presentation}
+        onClose={() => dispatch(setPreviewMode(false))}
+      />
+    );
   }
 
   return (
     <main className={styles.appShell}>
-      <Toolbar presentation={presentation} onPreview={open} {...history} />
+      <Toolbar
+        presentation={presentation}
+        onPreview={() => dispatch(setPreviewMode(true))}
+        {...history}
+      />
       <div className={styles.editorLayout}>
         <SlideList presentation={presentation} />
         <Workspace presentation={presentation} />

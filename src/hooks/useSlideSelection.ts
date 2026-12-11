@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
-import { dispatch } from '../editor';
-import { removeObject } from '../functions/objectsFunc';
-import { updateSlide } from '../functions/slideFunc';
+import { useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from '../store/hooks';
+import { clearSelection, removeObjects, selectObject, toggleSelectObject } from '../store/slices/presentationSlice';
+import { getSelectedObjectIds } from '../store/slices/selectors';
 
 function useSlideSelection(activeSlideId: string) {
-	const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([]);
-
-	useEffect(() => {
-		setSelectedObjectIds([]);
-	}, [activeSlideId]);
+	const dispatch = useAppDispatch();
+	const selectedObjectIds = useSelector(getSelectedObjectIds);
 
 	useEffect(() => {
 		function handleKeyDown(event: KeyboardEvent) {
@@ -24,35 +22,18 @@ function useSlideSelection(activeSlideId: string) {
 			}
 
 			event.preventDefault();
-			dispatch(presentation => selectedObjectIds.reduce(
-				(updatedPresentation, objectId) => updateSlide(
-					updatedPresentation,
-					activeSlideId,
-					slide => removeObject(slide, objectId),
-				),
-				presentation,
-			));
-			setSelectedObjectIds([]);
+			dispatch(removeObjects({ slideId: activeSlideId, objectIds: selectedObjectIds }));
 		}
 
 		window.addEventListener('keydown', handleKeyDown);
 		return () => window.removeEventListener('keydown', handleKeyDown);
-	}, [activeSlideId, selectedObjectIds]);
-
-	function selectObject(objectId: string, shiftKey: boolean) {
-		setSelectedObjectIds(currentSelection => {
-			if (!shiftKey) return [objectId];
-
-			return currentSelection.includes(objectId)
-				? currentSelection.filter(id => id !== objectId)
-				: [...currentSelection, objectId];
-		});
-	}
+	}, [activeSlideId, dispatch, selectedObjectIds]);
 
 	return {
 		selectedObjectIds,
-		selectObject,
-		clearSelection: () => setSelectedObjectIds([]),
+		selectObject: (objectId: string, shiftKey: boolean) =>
+			dispatch(shiftKey ? toggleSelectObject(objectId) : selectObject(objectId)),
+		clearSelection: () => dispatch(clearSelection()),
 	};
 }
 

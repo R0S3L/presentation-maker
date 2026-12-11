@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import type { SlideObject } from '../types/objects';
 import type { Slide } from '../types/slide';
-import { beginHistoryTransaction, dispatch, endHistoryTransaction } from '../editor';
-import { moveObject } from '../functions/objectsFunc';
-import { updateSlide } from '../functions/slideFunc';
+import { useAppDispatch } from '../store/hooks';
+import { beginHistoryTransaction, endHistoryTransaction } from '../store/slices/history';
+import { moveObjects } from '../store/slices/presentationSlice';
 
 type DragPosition = Pick<SlideObject, 'id' | 'x_coord' | 'y_coord'>;
 
@@ -19,6 +19,7 @@ type DragState = {
 };
 
 function useObjectDrag(slide: Slide | undefined, selectedObjectIds: string[]) {
+	const dispatch = useAppDispatch();
 	const dragRef = useRef<DragState | null>(null);
 	const cleanupRef = useRef<(() => void) | null>(null);
 	const ignoreNextClickRef = useRef(false);
@@ -28,9 +29,9 @@ function useObjectDrag(slide: Slide | undefined, selectedObjectIds: string[]) {
 		cleanupRef.current?.();
 		if (drag) {
 			dragRef.current = null;
-			endHistoryTransaction();
+			dispatch(endHistoryTransaction());
 		}
-	}, [slide?.id]);
+	}, [dispatch, slide?.id]);
 
 	function startDrag(event: ReactMouseEvent<HTMLDivElement>, objectId: string) {
 		if (!slide || event.button !== 0 || !selectedObjectIds.includes(objectId)) return;
@@ -46,7 +47,7 @@ function useObjectDrag(slide: Slide | undefined, selectedObjectIds: string[]) {
 		if (positions.length === 0 || rect.width === 0 || rect.height === 0) return;
 
 		event.preventDefault();
-		beginHistoryTransaction();
+		dispatch(beginHistoryTransaction());
 		dragRef.current = {
 			slideId: slide.id,
 			startX: event.clientX,
@@ -67,19 +68,14 @@ function useObjectDrag(slide: Slide | undefined, selectedObjectIds: string[]) {
 			if (deltaX === 0 && deltaY === 0) return;
 			drag.moved = true;
 
-			dispatch(presentation => updateSlide(
-				presentation,
-				drag.slideId,
-				currentSlide => drag.positions.reduce(
-					(updatedSlide, position) => moveObject(
-						updatedSlide,
-						position.id,
-						position.x_coord + deltaX,
-						position.y_coord + deltaY,
-					),
-					currentSlide,
-				),
-			));
+			dispatch(moveObjects({
+				slideId: drag.slideId,
+				positions: drag.positions.map(position => ({
+					objectId: position.id,
+					x: position.x_coord + deltaX,
+					y: position.y_coord + deltaY,
+				})),
+			}));
 		}
 
 		function cleanup() {
@@ -97,7 +93,7 @@ function useObjectDrag(slide: Slide | undefined, selectedObjectIds: string[]) {
 				}, 0);
 			}
 			dragRef.current = null;
-			endHistoryTransaction();
+			dispatch(endHistoryTransaction());
 			cleanup();
 		}
 

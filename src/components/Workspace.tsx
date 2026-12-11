@@ -1,7 +1,9 @@
+import { useSelector } from 'react-redux';
 import type { Presentation } from '../types/presentation';
 import type { TextObject } from '../types/objects';
-import { dispatch } from '../editor';
-import { removeObject } from '../functions/objectsFunc';
+import { useAppDispatch } from '../store/hooks';
+import { removeObject } from '../store/slices/presentationSlice';
+import { getActiveSlide } from '../store/slices/selectors';
 import { useObjectDrag } from '../hooks/useObjectDrag';
 import { useObjectResize } from '../hooks/useObjectResize';
 import { useSlideSelection } from '../hooks/useSlideSelection';
@@ -9,13 +11,13 @@ import { SlidePreview } from './SlidePreview';
 import { SlideProperties } from './SlideProperties';
 import { SlideBackgroundProperties } from './SlideBackgroundProperties';
 import { SlideElementsPanel } from './SlideElementsPanel';
-import { updateSlide } from '../functions/slideFunc';
 import styles from './Workspace.module.css';
 
 type WorkspaceProps = { presentation: Presentation };
 
 function Workspace({ presentation }: WorkspaceProps) {
-	const slide = presentation.slides.find(item => item.id === presentation.activeSlideId);
+	const dispatch = useAppDispatch();
+	const slide = useSelector(getActiveSlide);
 	const { selectedObjectIds, selectObject, clearSelection } = useSlideSelection(presentation.activeSlideId);
 	const { startDrag, shouldIgnoreClick } = useObjectDrag(slide, selectedObjectIds);
 	const { startResize } = useObjectResize(slide);
@@ -29,7 +31,6 @@ function Workspace({ presentation }: WorkspaceProps) {
 	return (
 		<section className={styles.workspace}>
 			<div className={styles.canvasArea}>
-				<SlideBackgroundProperties slide={slide} />
 				<div className={styles.canvasMeta}><span>СЛАЙД</span><strong>{slide.name}</strong></div>
 				<SlidePreview
 					slide={slide}
@@ -41,12 +42,11 @@ function Workspace({ presentation }: WorkspaceProps) {
 					onObjectMouseDown={startDrag}
 					onObjectResizeMouseDown={startResize}
 					onCanvasClick={clearSelection}
-					onDeleteObject={objectId => dispatch(presentation => updateSlide(
-						presentation, slide.id, current => removeObject(current, objectId),
-					))}
+					onDeleteObject={objectId => dispatch(removeObject({ slideId: slide.id, objectId }))}
 				/>
 			</div>
 			<div className={styles.sidePanels}>
+				<SlideBackgroundProperties slide={slide} />
 				<SlideElementsPanel slide={slide} />
 				{selectedObject && <SlideProperties slide={slide} object={selectedObject} />}
 			</div>

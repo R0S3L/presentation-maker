@@ -1,9 +1,10 @@
 import { useCallback } from 'react';
-import { dispatch } from '../editor';
-import { setSlideBackgroundImage, updateSlide } from '../functions/slideFunc';
+import { useAppDispatch } from '../store/hooks';
+import { setSlideBackgroundImage } from '../store/slices/presentationSlice';
 import type { Slide } from '../types/slide';
 
 function useSlideBackgroundImage(slide: Slide) {
+	const dispatch = useAppDispatch();
 	const slideId = slide.id;
 
 	return useCallback((file: File) => {
@@ -19,17 +20,13 @@ function useSlideBackgroundImage(slide: Slide) {
 				return;
 			}
 
-			dispatch(presentation => updateSlide(
-				presentation,
-				slideId,
-				currentSlide => setSlideBackgroundImage(currentSlide, reader.result as string),
-			));
+			dispatch(setSlideBackgroundImage({ slideId, imageUrl: reader.result }));
 		};
 		reader.onerror = () => {
 			console.error('Failed to read background image file.', reader.error);
 		};
 		reader.readAsDataURL(file);
-	}, [slideId]);
+	}, [dispatch, slideId]);
 }
 
 export { useSlideBackgroundImage };

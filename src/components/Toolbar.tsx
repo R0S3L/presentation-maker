@@ -1,7 +1,7 @@
 import type { Presentation } from '../types/presentation';
-import { dispatch } from '../editor';
-import { updatePresentationName, savePresentation } from '../functions/presentationFunc';
-import { addSlide } from '../functions/slideFunc';
+import { savePresentation } from '../functions/presentationFunc';
+import { useAppDispatch } from '../store/hooks';
+import { addSlide, updatePresentationName } from '../store/slices/presentationSlice';
 import { useAddImageToSlide } from '../hooks/useAddImageToSlide';
 import { useImageInput } from '../hooks/useImageInput';
 import { usePdfExport } from '../hooks/usePdfExport';
@@ -19,6 +19,7 @@ type ToolbarProps = {
 };
 
 function Toolbar({ presentation, onPreview, canUndo, canRedo, onUndo, onRedo }: ToolbarProps) {
+	const dispatch = useAppDispatch();
 	const activeSlide = presentation.slides.find(slide => slide.id === presentation.activeSlideId);
 	const addImage = useAddImageToSlide(activeSlide);
 	const { inputRef: imageInput, openFilePicker, handleFileChange } = useImageInput(addImage);
@@ -42,13 +43,13 @@ function Toolbar({ presentation, onPreview, canUndo, canRedo, onUndo, onRedo }: 
 					variant="title"
 					value={presentation.name}
 					placeholder="Название презентации"
-					onChange={name => dispatch(updatePresentationName, name)}
+					onChange={name => dispatch(updatePresentationName(name))}
 				/>
 			</div>
 			<div className={styles.actions}>
 				<Button text="↩" variant="secondary" onClick={onUndo} disabled={!canUndo} />
 				<Button text="↪" variant="secondary" onClick={onRedo} disabled={!canRedo} />
-				<Button text="＋ Слайд" variant="secondary" onClick={() => dispatch(addSlide, 'Новый слайд')} />
+				<Button text="＋ Слайд" variant="secondary" onClick={() => dispatch(addSlide({ slideName: 'Новый слайд' }))} />
 				<input
 					ref={imageInput}
 					className="visuallyHidden"

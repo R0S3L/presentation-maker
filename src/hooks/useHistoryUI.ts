@@ -1,19 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
-import { addEditorChangeHandler, getHistoryState, redo, undo } from '../editor';
+import { useCallback, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from '../store/hooks';
+import { redo, undo } from '../store/slices/history';
+import { getCanRedo, getCanUndo } from '../store/slices/selectors';
 
 function useHistoryUI() {
-	const [history, setHistory] = useState(getHistoryState);
-
-	useEffect(() => {
-		const syncHistory = () => setHistory(getHistoryState());
-		const unsubscribe = addEditorChangeHandler(syncHistory);
-		syncHistory();
-
-		return unsubscribe;
-	}, []);
-
-	const onUndo = useCallback(() => undo(), []);
-	const onRedo = useCallback(() => redo(), []);
+	const dispatch = useAppDispatch();
+	const canUndo = useSelector(getCanUndo);
+	const canRedo = useSelector(getCanRedo);
+	const onUndo = useCallback(() => dispatch(undo()), [dispatch]);
+	const onRedo = useCallback(() => dispatch(redo()), [dispatch]);
 
 	useEffect(() => {
 		function handleKeyDown(event: KeyboardEvent) {
@@ -42,8 +38,8 @@ function useHistoryUI() {
 	}, [onRedo, onUndo]);
 
 	return {
-		canUndo: history.canUndo,
-		canRedo: history.canRedo,
+		canUndo,
+		canRedo,
 		onUndo,
 		onRedo,
 	};

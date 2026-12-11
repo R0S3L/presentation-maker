@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import type { SlideObject } from '../types/objects';
 import type { Slide } from '../types/slide';
-import { dispatch } from '../editor';
-import { resizeObject } from '../functions/objectsFunc';
-import { updateSlide } from '../functions/slideFunc';
+import { useAppDispatch } from '../store/hooks';
+import { resizeObject } from '../store/slices/presentationSlice';
 
 type ResizeState = {
 	slideId: string;
@@ -18,6 +17,7 @@ type ResizeState = {
 };
 
 function useObjectResize(slide: Slide | undefined) {
+	const dispatch = useAppDispatch();
 	const resizeRef = useRef<ResizeState | null>(null);
 	const cleanupRef = useRef<(() => void) | null>(null);
 
@@ -56,11 +56,7 @@ function useObjectResize(slide: Slide | undefined) {
 			const width = Math.max(30, resize.startWidth + deltaX);
 			const height = Math.max(30, resize.startHeight + deltaY);
 
-			dispatch(presentation => updateSlide(
-				presentation,
-				resize.slideId,
-				currentSlide => resizeObject(currentSlide, resize.objectId, width, height),
-			));
+			dispatch(resizeObject({ slideId: resize.slideId, objectId: resize.objectId, width, height }));
 		}
 
 		function cleanup() {
