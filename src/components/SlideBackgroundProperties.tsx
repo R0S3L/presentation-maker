@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { Slide } from '../types/slide';
 import { dispatch } from '../editor';
 import {
@@ -9,16 +10,55 @@ import {
 import { useSlideBackgroundImage } from '../hooks/useSlideBackgroundImage';
 import { useImageInput } from '../hooks/useImageInput';
 import { Button } from './Button';
-import { TextInput } from './TextInput';
 import styles from './SlideBackgroundProperties.module.css';
+import inputStyles from './TextInput.module.css';
 
 type SlideBackgroundPropertiesProps = {
 	slide: Slide;
 };
 
+type BackgroundColorInputProps = {
+	value: string;
+	onCommit: (color: string) => void;
+	id?: string;
+	className?: string;
+	'aria-label'?: string;
+};
+
+function BackgroundColorInput({ value, onCommit, ...inputProps }: BackgroundColorInputProps) {
+	const colorInputRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		const input = colorInputRef.current;
+		if (input) input.value = value;
+	}, [value]);
+
+	useEffect(() => {
+		const input = colorInputRef.current;
+		if (!input) return;
+
+		const commitColor = () => {
+			const color = input.value;
+			if (color !== value) onCommit(color);
+		};
+
+		input.addEventListener('change', commitColor);
+		return () => input.removeEventListener('change', commitColor);
+	}, [onCommit, value]);
+
+	return <input {...inputProps} ref={colorInputRef} type="color" defaultValue={value} />;
+}
+
 function SlideBackgroundProperties({ slide }: SlideBackgroundPropertiesProps) {
+	const [backgroundChoice, setBackgroundChoice] = useState<Slide['background']['type'] | null>(null);
 	const backgroundImageSelected = useSlideBackgroundImage(slide);
 	const { inputRef, openFilePicker, handleFileChange } = useImageInput(backgroundImageSelected);
+	const selectedType = backgroundChoice ?? slide.background.type;
+
+	useEffect(() => {
+		setBackgroundChoice(null);
+	}, [slide.id, slide.background]);
+
 	const gradientColors = slide.background.type === 'gradient'
 		? [
 			slide.background.colors[0] ?? '#dff3e8',
@@ -49,58 +89,90 @@ function SlideBackgroundProperties({ slide }: SlideBackgroundPropertiesProps) {
 
 	return (
 		<div className={styles.panel}>
-			<strong className={styles.title}>Фон слайда</strong>
-				<label className={styles.label} htmlFor="slide-background">Цвет заливки</label>
-				<TextInput
-					id="slide-background"
-					variant="color"
-					type="color"
-					value={slide.background.type === 'color' ? slide.background.color : '#ffffff'}
-					onChange={color => dispatch(presentation => updateSlide(
-						presentation,
-						slide.id,
-						current => setSlideBackgroundColor(current, color),
+			<label className={styles.typeChoice}>
+				<strong className={styles.title}>Фон слайда</strong>
+				<select
+					value={selectedType}
+					onChange={event => {
+						const type = event.currentTarget.value;
+						if (type === 'color' || type === 'image' || type === 'gradient') {
+							setBackgroundChoice(type);
+						}
+					}}
+				>
+					<option value="none" disabled>Выберите тип фона</option>
+					<option value="color">Цвет</option>
+					<option value="image">Картинка</option>
+					<option value="gradient">Градиент</option>
+				</select>
+			</label>
+			{selectedType === 'color' && (
+				<div className={styles.controls}>
+					<label className={styles.label} htmlFor="slide-background">Цвет заливки</label>
+					<BackgroundColorInput
+						key={slide.id}
+						id="slide-background"
+						className={`${inputStyles.input} ${inputStyles.color}`}
+						value={slide.background.type === 'color' ? slide.background.color : '#ffffff'}
+						onCommit={color => dispatch(presentation => updateSlide(
+							presentation,
+							slide.id,
+							current => setSlideBackgroundColor(current, color),
+						))}
+					/>
+				</div>
+			)}
+			{selectedType === 'image' && (
+				<div className={styles.controls}>
+					<input
+						ref={inputRef}
+						className="visuallyHidden"
+						type="file"
+						accept="image/*"
+						onChange={handleFileChange}
+					/>
+					<Button
+						text={slide.background.type === 'image' ? 'Заменить картинку' : 'Выбрать картинку'}
+						variant="quiet"
+						onClick={openFilePicker}
+					/>
+				</div>
+			)}
+			{selectedType === 'gradient' && (
+				<div className={styles.controls}>
+					{gradientColors.slice(0, 2).map((color, index) => (
+						<label className={styles.gradientColor} key={index}>
+							<BackgroundColorInput
+								key={slide.id}
+								aria-label={`Цвет градиента ${index + 1}`}
+								value={color}
+								onCommit={color => updateGradient(index, color)}
+							/>
+						</label>
 					))}
-				/>
-				<input
-					ref={inputRef}
-					className="visuallyHidden"
-					type="file"
-					accept="image/*"
-					onChange={handleFileChange}
-				/>
-			<Button text="Фоновое изображение" variant="quiet" onClick={openFilePicker} />
-			<div className={styles.gradientControls}>
-				<span className={styles.label}>Градиент</span>
-				{gradientColors.slice(0, 2).map((color, index) => (
-					<label className={styles.gradientColor} key={index} aria-label={`Цвет градиента ${index + 1}`}>
+					<label className={styles.angle}>
+						<span className={styles.label}>Угол</span>
 						<input
-							type="color"
-							value={color}
-							onChange={event => updateGradient(index, event.target.value)}
+							type="number"
+							min={0}
+							max={360}
+							value={gradientAngle}
+							onChange={event => updateGradientAngle(Number(event.target.value))}
 						/>
 					</label>
-				))}
-				<label className={styles.angle}>
-					<span className={styles.label}>Угол</span>
-					<input
-						type="number"
-						min={0}
-						max={360}
-						value={gradientAngle}
-						onChange={event => updateGradientAngle(Number(event.target.value))}
-					/>
-				</label>
-			</div>
-			<Button
-				text="Убрать фон"
-				variant="quiet"
-				onClick={() => dispatch(presentation => updateSlide(
-					presentation,
-					slide.id,
-					clearSlideBackground,
-				))}
-			/>
+				</div>
+			)}
+			{slide.background.type !== 'none' && (
+				<Button
+					text="Убрать фон"
+					variant="quiet"
+					onClick={() => dispatch(presentation => updateSlide(
+						presentation,
+						slide.id,
+						clearSlideBackground,
+					))}
+				/>
+			)}
 		</div>
 	);
 }

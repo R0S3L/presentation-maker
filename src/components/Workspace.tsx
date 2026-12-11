@@ -29,7 +29,6 @@ function Workspace({ presentation }: WorkspaceProps) {
 	return (
 		<section className={styles.workspace}>
 			<div className={styles.canvasArea}>
-				<SlideBackgroundProperties slide={slide} />
 				<div className={styles.canvasMeta}><span>СЛАЙД</span><strong>{slide.name}</strong></div>
 				<SlidePreview
 					slide={slide}
@@ -47,6 +46,7 @@ function Workspace({ presentation }: WorkspaceProps) {
 				/>
 			</div>
 			<div className={styles.sidePanels}>
+				<SlideBackgroundProperties slide={slide} />
 				<SlideElementsPanel slide={slide} />
 				{selectedObject && <SlideProperties slide={slide} object={selectedObject} />}
 			</div>

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import type { TextObject } from '../types/objects';
 import { dispatch } from '../editor';
 import { updateTextObjectStyle } from '../functions/objectsFunc';
@@ -15,15 +14,7 @@ type TextStylePanelProps = {
 const fontFamilies = ['Arial', 'Georgia', 'Times New Roman', 'Verdana', 'Courier New'];
 
 function TextStylePanel({ slide, textObject }: TextStylePanelProps) {
-	const [fontFamily, setFontFamily] = useState(textObject.fontFamily);
-	const [fontSize, setFontSize] = useState(textObject.fontSize);
-	const [fontColor, setFontColor] = useState(textObject.contentColor);
-
-	useEffect(() => {
-		setFontFamily(textObject.fontFamily);
-		setFontSize(textObject.fontSize);
-		setFontColor(textObject.contentColor);
-	}, [textObject]);
+	const { fontFamily, fontSize, contentColor: fontColor } = textObject;
 
 	function applyStyle(nextFontFamily: string, nextFontSize: number, nextFontColor: string) {
 		dispatch(presentation => updateSlide(
@@ -40,19 +31,16 @@ function TextStylePanel({ slide, textObject }: TextStylePanelProps) {
 	}
 
 	function changeFontFamily(value: string) {
-		setFontFamily(value);
 		applyStyle(value, fontSize, fontColor);
 	}
 
 	function changeFontSize(value: number) {
 		if (!Number.isFinite(value)) return;
 		const nextFontSize = Math.min(200, Math.max(8, value));
-		setFontSize(nextFontSize);
 		applyStyle(fontFamily, nextFontSize, fontColor);
 	}
 
 	function changeFontColor(value: string) {
-		setFontColor(value);
 		applyStyle(fontFamily, fontSize, value);
 	}
 

@@ -1,7 +1,6 @@
 .panel {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  justify-items: start;
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--line);
@@ -10,21 +9,35 @@
 }
 
 .title {
-  margin-right: auto;
   font: 700 12px 'Manrope', sans-serif;
+}
+
+.typeChoice {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.typeChoice select {
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
 }
 
 .label {
   color: var(--muted);
   font-size: 11px;
-}
-
-.gradientControls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-left: 12px;
-
 }
 
 .gradientColor {
@@ -62,11 +75,6 @@
 
 @media (max-width: 680px) {
   .panel {
-    flex-wrap: wrap;
     gap: 8px;
-  }
-
-  .title {
-    flex-basis: 100%;
   }
 }
