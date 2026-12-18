@@ -1,0 +1,68 @@
+.page {
+  max-width: 1160px;
+  margin: auto;
+  padding: clamp(18px, 5vw, 56px);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page h1 {
+  margin: 0 auto 0 0;
+  font: 800 clamp(24px, 4vw, 34px) Manrope, sans-serif;
+}
+
+.page a {
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page a:hover { text-decoration: underline; }
+
+.page .create,
+.page header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.page .create {
+  background: var(--green);
+  color: white;
+}
+
+.grid {
+  list-style: none;
+  padding: 0;
+  margin-top: 32px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+
+.grid li {
+  background: var(--paper);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.grid h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.grid button, .page [role="alert"] { color: #a43828; }

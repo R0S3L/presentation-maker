@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { Presentation } from '../types/presentation';
 
-function usePreviewNavigation(presentation: Presentation | null, onClose: () => void, enabled: boolean) {
+function usePreviewNavigation(presentation: Presentation | null, onClose: () => void, enabled: boolean, startAtFirst = false) {
 	const slideCount = presentation?.slides.length ?? 0;
 	const lastIndex = Math.max(slideCount - 1, 0);
-	const [slideIndex, setSlideIndex] = useState(() => Math.max(
+	const [slideIndex, setSlideIndex] = useState(() => startAtFirst ? 0 : Math.max(
 		presentation?.slides.findIndex(slide => slide.id === presentation.activeSlideId) ?? 0, 0,
 	));
 
@@ -14,7 +14,8 @@ function usePreviewNavigation(presentation: Presentation | null, onClose: () => 
 		function handleKeyDown(event: KeyboardEvent) {
 			if (event.key === 'Escape') onClose();
 			if (event.key === 'ArrowLeft') setSlideIndex(index => Math.max(index - 1, 0));
-			if (event.key === 'ArrowRight') {
+			if (event.key === 'ArrowRight' || event.key === ' ') {
+				event.preventDefault();
 				setSlideIndex(index => Math.min(index + 1, lastIndex));
 			}
 		}

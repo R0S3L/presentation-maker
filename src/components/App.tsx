@@ -1,34 +1,24 @@
-import { useSelector } from 'react-redux';
-import { useHistoryShortcuts } from '../hooks/useHistoryShortcuts';
-import { getIsPreviewMode, hasPresentation } from '../store/selectors';
-import { PreviewOverlay } from './PreviewOverlay';
-import { SlideList } from './SlideList';
-import { Toolbar } from './Toolbar';
-import { Workspace } from './Workspace';
-import styles from './App.module.css';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ProtectedRoute } from './ProtectedRoute';
+import { Login } from './pages/Login';
+import { Register } from './pages/Register';
+import { PresentationsPage } from './pages/PresentationsPage';
+import { EditorPage } from './pages/EditorPage';
+import { ViewPage } from './pages/ViewPage';
 
-function App() {
-  const ready = useSelector(hasPresentation);
-  const isPreviewMode = useSelector(getIsPreviewMode);
-  useHistoryShortcuts();
-
-  if (!ready) {
-    return <p>Загрузка…</p>;
-  }
-
-  if (isPreviewMode) {
-    return <PreviewOverlay />;
-  }
-
+export function App() {
   return (
-    <main className={styles.appShell}>
-      <Toolbar />
-      <div className={styles.editorLayout}>
-        <SlideList />
-        <Workspace />
-      </div>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<PresentationsPage />} />
+          <Route path="/editor/:id?" element={<EditorPage />} />
+          <Route path="/view/:id" element={<ViewPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export { App };

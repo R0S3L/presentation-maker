@@ -1,12 +1,16 @@
+import serverReducer, {
+  createPresentationAsync, removePresentationAsync, savePresentationAsync,
+} from './slices/serverSlice';
 import { combineReducers, configureStore, type UnknownAction } from '@reduxjs/toolkit';
 import presentationReducer, { setPresentation } from './slices/presentationSlice';
 import historyReducer, {
-  beginHistoryTransaction, endHistoryTransaction, historyActions, redo, undo,
+  beginHistoryTransaction, clearHistory, endHistoryTransaction, historyActions, pushHistory, redo, undo,
 } from './slices/historySlice';
 
 const reducer = combineReducers({
   presentation: presentationReducer,
   history: historyReducer,
+  server: serverReducer,
 });
 
 type State = ReturnType<typeof reducer>;
@@ -14,7 +18,19 @@ type State = ReturnType<typeof reducer>;
 export function rootReducer(state: State | undefined, action: UnknownAction): State {
   const next = reducer(state, action);
   if (setPresentation.match(action)) {
-    return reducer(next, historyActions.reset());
+    return reducer(next, clearHistory());
+  }
+
+  if (removePresentationAsync.fulfilled.match(action) && state?.server.requestId === action.meta.requestId) {
+    return reducer(next, clearHistory());
+  }
+
+  if (createPresentationAsync.fulfilled.match(action) || savePresentationAsync.fulfilled.match(action)) {
+    if (state?.server.requestId !== action.meta.requestId) return next;
+    const snapshot = createPresentationAsync.fulfilled.match(action)
+      ? action.meta.arg : action.meta.arg.presentation;
+    return snapshot.id === state.presentation.presentation?.id
+      ? reducer(next, pushHistory(snapshot)) : next;
   }
 
   const current = state?.presentation.presentation;

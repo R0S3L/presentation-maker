@@ -51,7 +51,7 @@ function SlideBackgroundProperties() {
 	const dispatch = useAppDispatch();
 	const [backgroundChoice, setBackgroundChoice] = useState<Background['type'] | null>(null);
 	const backgroundImageSelected = useSlideBackgroundImage(slide);
-	const { inputRef, openFilePicker, handleFileChange } = useImageInput(backgroundImageSelected);
+	const { inputRef, openFilePicker, handleFileChange, uploading, error, accept } = useImageInput(backgroundImageSelected);
 	const selectedType = backgroundChoice ?? slide?.background.type;
 
 	useEffect(() => {
@@ -86,6 +86,7 @@ function SlideBackgroundProperties() {
 			<label className={styles.typeChoice}>
 				<strong className={styles.title}>Фон слайда</strong>
 				<select
+					disabled={uploading}
 					value={selectedType}
 					onChange={event => {
 						const type = event.currentTarget.value;
@@ -118,14 +119,16 @@ function SlideBackgroundProperties() {
 						ref={inputRef}
 						className="visuallyHidden"
 						type="file"
-						accept="image/*"
+						accept={accept}
 						onChange={handleFileChange}
 					/>
 					<Button
-						text={slide.background.type === 'image' ? 'Заменить картинку' : 'Выбрать картинку'}
+						disabled={uploading}
+						text={uploading ? 'Загрузка…' : slide.background.type === 'image' ? 'Заменить картинку' : 'Выбрать картинку'}
 						variant="quiet"
 						onClick={openFilePicker}
 					/>
+					{error && <small role="alert">{error}</small>}
 				</div>
 			)}
 			{selectedType === 'gradient' && (
@@ -154,6 +157,7 @@ function SlideBackgroundProperties() {
 			)}
 			{slide.background.type !== 'none' && (
 				<Button
+					disabled={uploading}
 					text="Убрать фон"
 					variant="quiet"
 					onClick={() => dispatch(clearSlideBackground({ slideId }))}

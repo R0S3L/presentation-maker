@@ -10,15 +10,20 @@ export interface HistoryState {
   past: Presentation[];
   future: Presentation[];
   transactionStart: Presentation | null;
+  lastSaved: Presentation | null;
 }
 
-const initialState: HistoryState = { past: [], future: [], transactionStart: null };
+const initialState: HistoryState = { past: [], future: [], transactionStart: null, lastSaved: null };
 
 const historySlice = createSlice({
   name: 'history',
   initialState,
   reducers: {
     reset: () => initialState,
+    // Снимок сервера не должен дублировать локальный шаг отмены или стирать redo.
+    pushHistory: (state, { payload }: PayloadAction<Presentation>) => {
+      state.lastSaved = payload;
+    },
     record: (state, { payload }: PayloadAction<Presentation>) => {
       state.past.push(payload);
       state.future = [];
@@ -45,4 +50,5 @@ const historySlice = createSlice({
 });
 
 export const historyActions = historySlice.actions;
+export const { reset: clearHistory, pushHistory } = historyActions;
 export default historySlice.reducer;

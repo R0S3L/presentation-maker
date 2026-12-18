@@ -13,7 +13,7 @@ function SlideElementsPanel() {
 	const slide = useSelector(getActiveSlide);
 	const dispatch = useAppDispatch();
 	const addImage = useAddImageToSlide(slide);
-	const { inputRef: imageInput, openFilePicker, handleFileChange } = useImageInput(addImage);
+	const { inputRef: imageInput, openFilePicker, handleFileChange, uploading, error, accept } = useImageInput(addImage);
 	const { text, setText, clearText } = useTextDraft();
 
 	if (!slide) return null;
@@ -43,10 +43,11 @@ function SlideElementsPanel() {
 					ref={imageInput}
 					className="visuallyHidden"
 					type="file"
-					accept="image/*"
+					accept={accept}
 					onChange={handleFileChange}
 				/>
-				<Button text="Добавить изображение" onClick={openFilePicker} />
+				<Button text={uploading ? 'Загрузка…' : 'Добавить изображение'} disabled={uploading} onClick={openFilePicker} />
+				{error && <small role="alert">{error}</small>}
 			</section>
 		</aside>
 	);

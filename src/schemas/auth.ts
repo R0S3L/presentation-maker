@@ -6,6 +6,7 @@ export const LoginSchema = z.object({
 });
 
 export const RegisterSchema = LoginSchema.extend({
+  password: z.string().min(8, 'Пароль должен содержать минимум 8 символов'),
   passwordConfirm: z.string(),
 }).refine(data => data.password === data.passwordConfirm, {
   message: 'Пароли не совпадают',

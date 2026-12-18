@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { getPresentation } from '../store/selectors';
 import { useAppDispatch } from '../store/hooks';
@@ -9,15 +10,20 @@ import { Button } from './Button';
 import { SlidePreview } from './SlidePreview';
 import styles from './PreviewOverlay.module.css';
 
-function PreviewOverlay() {
+function PreviewOverlay({ standalone = false }: { standalone?: boolean }) {
 	const presentation = useSelector(getPresentation);
 	const dispatch = useAppDispatch();
-	const onClose = useCallback(() => dispatch(setPreviewMode(false)), [dispatch]);
+	const navigate = useNavigate();
+	const onClose = useCallback(() => {
+		if (standalone) navigate('/');
+		else dispatch(setPreviewMode(false));
+	}, [dispatch, navigate, standalone]);
 	const overlayRoot = document.getElementById('overlay');
 	const { slideIndex, goToPrevious, goToNext } = usePreviewNavigation(
 		presentation,
 		onClose,
 		Boolean(overlayRoot && presentation),
+		standalone,
 	);
 	const slide = presentation?.slides[slideIndex];
 
