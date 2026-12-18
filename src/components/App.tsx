@@ -1,30 +1,31 @@
-import type { Presentation } from '../types/presentation';
-import { useHistoryUI } from '../hooks/useHistoryUI';
-import { usePreviewDialog } from '../hooks/usePreviewDialog';
+import { useSelector } from 'react-redux';
+import { useHistoryShortcuts } from '../hooks/useHistoryShortcuts';
+import { getIsPreviewMode, hasPresentation } from '../store/selectors';
 import { PreviewOverlay } from './PreviewOverlay';
 import { SlideList } from './SlideList';
 import { Toolbar } from './Toolbar';
 import { Workspace } from './Workspace';
 import styles from './App.module.css';
 
-type AppProps = {
-  presentation: Presentation;
-};
+function App() {
+  const ready = useSelector(hasPresentation);
+  const isPreviewMode = useSelector(getIsPreviewMode);
+  useHistoryShortcuts();
 
-function App({ presentation }: AppProps) {
-  const { isOpen, open, close } = usePreviewDialog();
-  const history = useHistoryUI();
+  if (!ready) {
+    return <p>Загрузка…</p>;
+  }
 
-  if (isOpen) {
-    return <PreviewOverlay presentation={presentation} onClose={close} />;
+  if (isPreviewMode) {
+    return <PreviewOverlay />;
   }
 
   return (
     <main className={styles.appShell}>
-      <Toolbar presentation={presentation} onPreview={open} {...history} />
+      <Toolbar />
       <div className={styles.editorLayout}>
-        <SlideList presentation={presentation} />
-        <Workspace presentation={presentation} />
+        <SlideList />
+        <Workspace />
       </div>
     </main>
   );

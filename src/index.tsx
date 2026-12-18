@@ -1,26 +1,15 @@
 import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
 import { App } from './components/App';
-import { addEditorChangeHandler, getState, setInitialState } from './editor';
 import { createTestPresentation } from './data';
+import { store } from './store';
+import { setPresentation } from './store/slices/presentationSlice';
 
-// Устанавливаем начальное состояние
-const initialData = createTestPresentation();
-setInitialState(initialData);
+store.dispatch(setPresentation(createTestPresentation()));
 
-// Корневой компонент приложения
 const root = createRoot(document.getElementById('root')!);
-
-function renderApp(): void {
-  const presentation = getState();
-  if (presentation) {
-    root.render(<App presentation={presentation} />);
-  }
-}
-
-// Первичная рендерка
-renderApp();
-
-// Подписываемся на изменения модели -- при каждом изменении перерисовываем приложение
-addEditorChangeHandler(() => {
-  renderApp();
-});
+root.render(
+  <Provider store={store}>
+    <App />
+  </Provider>,
+);

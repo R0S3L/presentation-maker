@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { Presentation } from '../types/presentation';
 
-function usePreviewNavigation(presentation: Presentation, onClose: () => void, enabled: boolean) {
+function usePreviewNavigation(presentation: Presentation | null, onClose: () => void, enabled: boolean) {
+	const slideCount = presentation?.slides.length ?? 0;
+	const lastIndex = Math.max(slideCount - 1, 0);
 	const [slideIndex, setSlideIndex] = useState(() => Math.max(
-		presentation.slides.findIndex(slide => slide.id === presentation.activeSlideId), 0,
+		presentation?.slides.findIndex(slide => slide.id === presentation.activeSlideId) ?? 0, 0,
 	));
 
 	useEffect(() => {
@@ -13,18 +15,18 @@ function usePreviewNavigation(presentation: Presentation, onClose: () => void, e
 			if (event.key === 'Escape') onClose();
 			if (event.key === 'ArrowLeft') setSlideIndex(index => Math.max(index - 1, 0));
 			if (event.key === 'ArrowRight') {
-				setSlideIndex(index => Math.min(index + 1, presentation.slides.length - 1));
+				setSlideIndex(index => Math.min(index + 1, lastIndex));
 			}
 		}
 
 		window.addEventListener('keydown', handleKeyDown);
 		return () => window.removeEventListener('keydown', handleKeyDown);
-	}, [enabled, onClose, presentation.slides.length]);
+	}, [enabled, onClose, lastIndex]);
 
 	return {
 		slideIndex,
 		goToPrevious: () => setSlideIndex(index => Math.max(index - 1, 0)),
-		goToNext: () => setSlideIndex(index => Math.min(index + 1, presentation.slides.length - 1)),
+		goToNext: () => setSlideIndex(index => Math.min(index + 1, lastIndex)),
 	};
 }
 

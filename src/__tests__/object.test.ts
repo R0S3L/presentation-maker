@@ -6,8 +6,8 @@ import {
     moveObject,
     resizeObject,
     updateTextObjectStyle,
-} from '../index';
-import type { Slide, TextObject, ImageObject } from '../index';
+} from '../index.ts';
+import type { Slide, TextObject, ImageObject } from '../index.ts';
 
 const textObject: TextObject = {
     id: 'text-1',
