@@ -1,33 +1,29 @@
-import type { TextObject } from '../types/objects';
-import { dispatch } from '../editor';
-import { updateTextObjectStyle } from '../functions/objectsFunc';
-import { updateSlide } from '../functions/slideFunc';
-import type { Slide } from '../types/slide';
+import { useSelector } from 'react-redux';
+import { getActiveSlide, getSelectedObject } from '../store/selectors';
+import { useAppDispatch } from '../store/hooks';
+import { updateTextObjectStyle } from '../store/slices/presentationSlice';
 import { Button } from './Button';
 import styles from './TextStylePanel.module.css';
 
-type TextStylePanelProps = {
-	slide: Slide;
-	textObject: TextObject;
-};
-
 const fontFamilies = ['Arial', 'Georgia', 'Times New Roman', 'Verdana', 'Courier New'];
 
-function TextStylePanel({ slide, textObject }: TextStylePanelProps) {
-	const { fontFamily, fontSize, contentColor: fontColor } = textObject;
+function TextStylePanel() {
+	const dispatch = useAppDispatch();
+	const slide = useSelector(getActiveSlide);
+	const textObject = useSelector(getSelectedObject);
+	if (!slide || !textObject || !('content' in textObject)) return null;
+
+	const { id: slideId } = slide;
+	const { id: objectId, fontFamily, fontSize, contentColor: fontColor } = textObject;
 
 	function applyStyle(nextFontFamily: string, nextFontSize: number, nextFontColor: string) {
-		dispatch(presentation => updateSlide(
-			presentation,
-			slide.id,
-			currentSlide => updateTextObjectStyle(
-				currentSlide,
-				textObject.id,
-				nextFontFamily,
-				nextFontSize,
-				nextFontColor,
-			),
-		));
+		dispatch(updateTextObjectStyle({
+			slideId,
+			objectId,
+			fontFamily: nextFontFamily,
+			fontSize: nextFontSize,
+			fontColor: nextFontColor,
+		}));
 	}
 
 	function changeFontFamily(value: string) {

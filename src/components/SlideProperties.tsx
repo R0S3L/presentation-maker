@@ -1,14 +1,11 @@
-import type { SlideObject } from '../types/objects';
-import type { Slide } from '../types/slide';
+import { useSelector } from 'react-redux';
+import { getSelectedObject } from '../store/selectors';
 import styles from './SlideProperties.module.css';
 import { TextStylePanel } from './TextStylePanel';
 
-type SlidePropertiesProps = {
-	slide: Slide;
-	object: SlideObject;
-};
-
-function SlideProperties({ slide, object }: SlidePropertiesProps) {
+function SlideProperties() {
+	const object = useSelector(getSelectedObject);
+	if (!object) return null;
 	const isTextObject = 'content' in object;
 
 	return (
@@ -17,7 +14,7 @@ function SlideProperties({ slide, object }: SlidePropertiesProps) {
 				<h2>{isTextObject ? 'Свойства текста' : 'Свойства изображения'}</h2>
 			</div>
 			{isTextObject ? (
-				<TextStylePanel slide={slide} textObject={object} />
+				<TextStylePanel />
 			) : (
 				<section className={styles.section}>
 					<p className={styles.detail}>Положение: {Math.round(object.x_coord)}, {Math.round(object.y_coord)}</p>

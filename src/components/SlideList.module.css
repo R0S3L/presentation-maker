@@ -34,6 +34,26 @@
   gap: 12px;
 }
 
+.orderControls {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.orderControls button {
+  min-width: 32px;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.orderControls button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
 .item {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr);

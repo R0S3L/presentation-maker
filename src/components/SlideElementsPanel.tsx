@@ -1,28 +1,31 @@
-import type { Slide } from '../types/slide';
-import { dispatch } from '../editor';
-import { addTextObject } from '../functions/objectsFunc';
+import { useSelector } from 'react-redux';
+import { getActiveSlide } from '../store/selectors';
+import { useAppDispatch } from '../store/hooks';
+import { addTextObject } from '../store/slices/presentationSlice';
 import { useAddImageToSlide } from '../hooks/useAddImageToSlide';
 import { useImageInput } from '../hooks/useImageInput';
 import { useTextDraft } from '../hooks/useTextDraft';
 import { Button } from './Button';
 import { TextInput } from './TextInput';
-import { updateSlide } from '../functions/slideFunc';
 import styles from './SlideElementsPanel.module.css';
 
-type SlideElementsPanelProps = {
-	slide: Slide;
-};
-
-function SlideElementsPanel({ slide }: SlideElementsPanelProps) {
+function SlideElementsPanel() {
+	const slide = useSelector(getActiveSlide);
+	const dispatch = useAppDispatch();
 	const addImage = useAddImageToSlide(slide);
 	const { inputRef: imageInput, openFilePicker, handleFileChange } = useImageInput(addImage);
 	const { text, setText, clearText } = useTextDraft();
 
+	if (!slide) return null;
+	const slideId = slide.id;
+
 	function addText() {
 		const content = text.trim();
 		if (!content) return;
-		dispatch(presentation => updateSlide(presentation, slide.id, current =>
-			addTextObject(current, content, 48, 48, 360, 64, 'Arial', 28, '#172a2a')));
+		dispatch(addTextObject({
+			slideId, content, x: 48, y: 48, width: 360, height: 64,
+			fontFamily: 'Arial', fontSize: 28, fontColor: '#172a2a',
+		}));
 		clearText();
 	}
 

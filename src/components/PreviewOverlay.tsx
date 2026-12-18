@@ -1,22 +1,27 @@
 import { createPortal } from 'react-dom';
-import type { Presentation } from '../types/presentation';
+import { useCallback } from 'react';
+import { useSelector } from 'react-redux';
+import { getPresentation } from '../store/selectors';
+import { useAppDispatch } from '../store/hooks';
+import { setPreviewMode } from '../store/slices/presentationSlice';
 import { usePreviewNavigation } from '../hooks/usePreviewNavigation';
 import { Button } from './Button';
 import { SlidePreview } from './SlidePreview';
 import styles from './PreviewOverlay.module.css';
 
-type PreviewOverlayProps = { presentation: Presentation; onClose: () => void };
-
-function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
+function PreviewOverlay() {
+	const presentation = useSelector(getPresentation);
+	const dispatch = useAppDispatch();
+	const onClose = useCallback(() => dispatch(setPreviewMode(false)), [dispatch]);
 	const overlayRoot = document.getElementById('overlay');
 	const { slideIndex, goToPrevious, goToNext } = usePreviewNavigation(
 		presentation,
 		onClose,
-		Boolean(overlayRoot),
+		Boolean(overlayRoot && presentation),
 	);
-	const slide = presentation.slides[slideIndex];
+	const slide = presentation?.slides[slideIndex];
 
-	if (!overlayRoot) return null;
+	if (!overlayRoot || !presentation) return null;
 
 	if (!slide) {
 		return createPortal(
