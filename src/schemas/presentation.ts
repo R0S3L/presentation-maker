@@ -33,7 +33,6 @@ export const ImageObjectSchema = BaseObjectSchema.extend({
   path: z.string(),
 });
 
-// У текста нет поля type, поэтому проверяем варианты через обычный union.
 export const SlideObjectSchema = z.union([ImageObjectSchema, TextObjectSchema]);
 
 export const SlideSchema = z.object({

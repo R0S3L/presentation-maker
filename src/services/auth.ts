@@ -1,7 +1,16 @@
+import type { RecordModel } from 'pocketbase';
 import pb from '../lib/pocketbase';
 
-async function register(email: string, password: string, passwordConfirm: string) {
-  return pb.collection('users').create({email, password, passwordConfirm});
+async function register(
+  email: string,
+  password: string,
+  passwordConfirm: string
+) {
+  return pb.collection('users').create({
+    email,
+    password,
+    passwordConfirm,
+  });
 }
 
 async function login(email: string, password: string) {
@@ -12,10 +21,11 @@ function logout(): void {
   pb.authStore.clear();
 }
 
-function getAuth() {
+function getAuth(): RecordModel | null {
   if (!pb.authStore.isValid) {
-    return null
+    return null;
   }
+
   return pb.authStore.record;
 }
 
