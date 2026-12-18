@@ -3,6 +3,7 @@ import type { Presentation } from '../types/presentation';
 import { getActiveSlide, getCanRedo, getCanUndo, getPresentation } from '../store/selectors';
 import { redo, undo } from '../store/slices/historySlice';
 import { savePresentation } from '../functions/presentationFunc';
+import { isAuthenticated, logout } from '../services/auth';
 import { useAppDispatch } from '../store/hooks';
 import { addSlide, setPreviewMode, updatePresentationName } from '../store/slices/presentationSlice';
 import { useAddImageToSlide } from '../hooks/useAddImageToSlide';
@@ -23,6 +24,11 @@ function Toolbar() {
 	const { exportToPdf, isExporting, error: exportError } = usePdfExport();
 
 	if (!presentation) return null;
+
+	function handleLogout() {
+		logout();
+		window.location.replace('/login');
+	}
 
 	function save(presentation: Presentation) {
 		const blob = new Blob([savePresentation(presentation)], { type: 'application/json' });
@@ -64,6 +70,9 @@ function Toolbar() {
 					disabled={isExporting}
 				/>
 				<Button text="Предпросмотр" variant="primary" onClick={() => dispatch(setPreviewMode(true))} />
+				{isAuthenticated() && (
+					<Button text="Выйти" variant="secondary" onClick={handleLogout} />
+				)}
 			</div>
 			{exportError && <p className={styles.exportError} role="alert">{exportError}</p>}
 		</header>

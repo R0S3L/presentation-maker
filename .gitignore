@@ -16,3 +16,5 @@ coverage/
 Thumbs.db
 
 pb_data/
+pocketbase.exe
+pocketbase

@@ -1,16 +1,5 @@
-import { SlideObject } from "./objects";
+import type { z } from 'zod';
+import type { SlideSchema, BackgroundSchema } from '../schemas/presentation';
 
-type Slide={ 
-id: string; 
-name: string;
-background: Background;
-objects: SlideObject[];
-} 
-
-type Background=
- { type: 'none'} 
- | { type: 'color'; color: string } 
- | {type: 'image'; imageUrl: string } 
- |{type: 'gradient'; colors: string[]; angle?: number};
- 
-export {Slide, Background };
+export type Slide = z.infer<typeof SlideSchema>;
+export type Background = z.infer<typeof BackgroundSchema>;
