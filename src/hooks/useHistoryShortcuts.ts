@@ -1,13 +1,9 @@
 import { useCallback, useEffect } from 'react';
-import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../store/hooks';
-import { redo, undo } from '../store/slices/history';
-import { getCanRedo, getCanUndo } from '../store/slices/selectors';
+import { redo, undo } from '../store/slices/historySlice';
 
-function useHistoryUI() {
+function useHistoryShortcuts() {
 	const dispatch = useAppDispatch();
-	const canUndo = useSelector(getCanUndo);
-	const canRedo = useSelector(getCanRedo);
 	const onUndo = useCallback(() => dispatch(undo()), [dispatch]);
 	const onRedo = useCallback(() => dispatch(redo()), [dispatch]);
 
@@ -36,13 +32,6 @@ function useHistoryUI() {
 		window.addEventListener('keydown', handleKeyDown);
 		return () => window.removeEventListener('keydown', handleKeyDown);
 	}, [onRedo, onUndo]);
-
-	return {
-		canUndo,
-		canRedo,
-		onUndo,
-		onRedo,
-	};
 }
 
-export { useHistoryUI };
+export { useHistoryShortcuts };

@@ -1,15 +1,15 @@
-import type { Presentation } from '../types/presentation';
+import { useSelector } from 'react-redux';
+import { getPresentation } from '../store/selectors';
 import { useAppDispatch } from '../store/hooks';
 import { moveSlide, removeSlides, setActiveSlide } from '../store/slices/presentationSlice';
 import { SlidePreview } from './SlidePreview';
 import styles from './SlideList.module.css';
 
-type SlideListProps = {
-	presentation: Presentation;
-};
-
-function SlideList({ presentation }: SlideListProps) {
+function SlideList() {
+	const presentation = useSelector(getPresentation);
 	const dispatch = useAppDispatch();
+	if (!presentation) return null;
+
 	const activeIndex = presentation.slides.findIndex(slide => slide.id === presentation.activeSlideId);
 	return (
 		<aside className={styles.slideList} aria-label="Слайды презентации">

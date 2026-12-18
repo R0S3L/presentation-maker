@@ -3,11 +3,12 @@ import { useAppDispatch } from '../store/hooks';
 import { setSlideBackgroundImage } from '../store/slices/presentationSlice';
 import type { Slide } from '../types/slide';
 
-function useSlideBackgroundImage(slide: Slide) {
+function useSlideBackgroundImage(slide: Slide | undefined) {
 	const dispatch = useAppDispatch();
-	const slideId = slide.id;
+	const slideId = slide?.id;
 
 	return useCallback((file: File) => {
+		if (!slideId) return;
 		if (!file.type.startsWith('image/')) {
 			console.error('Unsupported background file type.', file.type);
 			return;

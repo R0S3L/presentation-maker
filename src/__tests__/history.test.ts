@@ -1,13 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit';
+import { rootReducer } from '../store';
 import { describe, expect, test } from 'vitest';
 import { createPresentation } from '../functions/presentationFunc';
 import {
   beginHistoryTransaction,
   endHistoryTransaction,
-  presentationWithHistory,
   redo,
   undo,
-} from '../store/slices/history';
+} from '../store/slices/historySlice';
 import {
   addSlide,
   addTextObject,
@@ -17,21 +17,29 @@ import {
   setPreviewMode,
   updatePresentationName,
 } from '../store/slices/presentationSlice';
-import { getActiveSlide, getCanRedo, getCanUndo } from '../store/slices/selectors';
+import { getActiveSlide, getCanRedo, getCanUndo } from '../store/selectors';
 
 function createTestStore() {
-  const store = configureStore({ reducer: { presentation: presentationWithHistory } });
+  const store = configureStore({ reducer: rootReducer });
   store.dispatch(setPresentation(createPresentation('Initial')));
   return store;
 }
 
 describe('Redux history', () => {
   test('undo restores the previous presentation and redo restores the change', () => {
-    const { dispatch, getState } = createTestStore();
+    const { dispatch, getState, subscribe } = createTestStore();
     dispatch(updatePresentationName('Updated'));
     expect(getCanUndo(getState())).toBe(true);
 
+    const observed: [string | undefined, boolean, boolean][] = [];
+    const unsubscribe = subscribe(() => observed.push([
+      getState().presentation.presentation?.name,
+      getCanUndo(getState()),
+      getCanRedo(getState()),
+    ]));
     dispatch(undo());
+    unsubscribe();
+    expect(observed).toEqual([['Initial', false, true]]);
     expect(getState().presentation.presentation?.name).toBe('Initial');
     expect(getCanUndo(getState())).toBe(false);
     expect(getCanRedo(getState())).toBe(true);
@@ -63,14 +71,14 @@ describe('Redux history', () => {
     }));
     const activeObject = () => getActiveSlide(getState())!.objects[0];
     const objectId = activeObject().id;
-    const initialDepth = getState().presentation.past.length;
+    const initialDepth = getState().history.past.length;
 
     dispatch(beginHistoryTransaction());
     dispatch(moveObjects({ slideId, positions: [{ objectId, x: 10, y: 10 }] }));
     dispatch(moveObjects({ slideId, positions: [{ objectId, x: 20, y: 20 }] }));
     expect(getCanUndo(getState())).toBe(false);
     dispatch(endHistoryTransaction());
-    expect(getState().presentation.past).toHaveLength(initialDepth + 1);
+    expect(getState().history.past).toHaveLength(initialDepth + 1);
 
     dispatch(undo());
     expect(activeObject().x_coord).toBe(0);

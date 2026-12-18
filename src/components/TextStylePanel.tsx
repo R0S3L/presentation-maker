@@ -1,34 +1,25 @@
-import { useEffect, useState } from 'react';
-import type { TextObject } from '../types/objects';
+import { useSelector } from 'react-redux';
+import { getActiveSlide, getSelectedObject } from '../store/selectors';
 import { useAppDispatch } from '../store/hooks';
 import { updateTextObjectStyle } from '../store/slices/presentationSlice';
-import type { Slide } from '../types/slide';
 import { Button } from './Button';
 import styles from './TextStylePanel.module.css';
 
-type TextStylePanelProps = {
-	slide: Slide;
-	textObject: TextObject;
-};
-
 const fontFamilies = ['Arial', 'Georgia', 'Times New Roman', 'Verdana', 'Courier New'];
 
-function TextStylePanel({ slide, textObject }: TextStylePanelProps) {
+function TextStylePanel() {
 	const dispatch = useAppDispatch();
-	const [fontFamily, setFontFamily] = useState(textObject.fontFamily);
-	const [fontSize, setFontSize] = useState(textObject.fontSize);
-	const [fontColor, setFontColor] = useState(textObject.contentColor);
+	const slide = useSelector(getActiveSlide);
+	const textObject = useSelector(getSelectedObject);
+	if (!slide || !textObject || !('content' in textObject)) return null;
 
-	useEffect(() => {
-		setFontFamily(textObject.fontFamily);
-		setFontSize(textObject.fontSize);
-		setFontColor(textObject.contentColor);
-	}, [textObject]);
+	const { id: slideId } = slide;
+	const { id: objectId, fontFamily, fontSize, contentColor: fontColor } = textObject;
 
 	function applyStyle(nextFontFamily: string, nextFontSize: number, nextFontColor: string) {
 		dispatch(updateTextObjectStyle({
-			slideId: slide.id,
-			objectId: textObject.id,
+			slideId,
+			objectId,
 			fontFamily: nextFontFamily,
 			fontSize: nextFontSize,
 			fontColor: nextFontColor,
@@ -36,19 +27,16 @@ function TextStylePanel({ slide, textObject }: TextStylePanelProps) {
 	}
 
 	function changeFontFamily(value: string) {
-		setFontFamily(value);
 		applyStyle(value, fontSize, fontColor);
 	}
 
 	function changeFontSize(value: number) {
 		if (!Number.isFinite(value)) return;
 		const nextFontSize = Math.min(200, Math.max(8, value));
-		setFontSize(nextFontSize);
 		applyStyle(fontFamily, nextFontSize, fontColor);
 	}
 
 	function changeFontColor(value: string) {
-		setFontColor(value);
 		applyStyle(fontFamily, fontSize, value);
 	}
 

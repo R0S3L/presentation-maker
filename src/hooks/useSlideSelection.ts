@@ -2,16 +2,16 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../store/hooks';
 import { clearSelection, removeObjects, selectObject, toggleSelectObject } from '../store/slices/presentationSlice';
-import { getSelectedObjectIds } from '../store/slices/selectors';
+import { getSelectedObjectIds } from '../store/selectors';
 
-function useSlideSelection(activeSlideId: string) {
+function useSlideSelection(activeSlideId: string | undefined) {
 	const dispatch = useAppDispatch();
 	const selectedObjectIds = useSelector(getSelectedObjectIds);
 
 	useEffect(() => {
 		function handleKeyDown(event: KeyboardEvent) {
 			if (event.key !== 'Delete' && event.key !== 'Backspace') return;
-			if (selectedObjectIds.length === 0) return;
+			if (!activeSlideId || selectedObjectIds.length === 0) return;
 
 			const target = event.target;
 			if (

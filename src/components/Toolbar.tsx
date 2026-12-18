@@ -1,7 +1,10 @@
+import { useSelector } from 'react-redux';
 import type { Presentation } from '../types/presentation';
+import { getActiveSlide, getCanRedo, getCanUndo, getPresentation } from '../store/selectors';
+import { redo, undo } from '../store/slices/historySlice';
 import { savePresentation } from '../functions/presentationFunc';
 import { useAppDispatch } from '../store/hooks';
-import { addSlide, updatePresentationName } from '../store/slices/presentationSlice';
+import { addSlide, setPreviewMode, updatePresentationName } from '../store/slices/presentationSlice';
 import { useAddImageToSlide } from '../hooks/useAddImageToSlide';
 import { useImageInput } from '../hooks/useImageInput';
 import { usePdfExport } from '../hooks/usePdfExport';
@@ -9,23 +12,19 @@ import { Button } from './Button';
 import { TextInput } from './TextInput';
 import styles from './Toolbar.module.css';
 
-type ToolbarProps = {
-	presentation: Presentation;
-	onPreview: () => void;
-	canUndo: boolean;
-	canRedo: boolean;
-	onUndo: () => void;
-	onRedo: () => void;
-};
-
-function Toolbar({ presentation, onPreview, canUndo, canRedo, onUndo, onRedo }: ToolbarProps) {
+function Toolbar() {
 	const dispatch = useAppDispatch();
-	const activeSlide = presentation.slides.find(slide => slide.id === presentation.activeSlideId);
+	const presentation = useSelector(getPresentation);
+	const activeSlide = useSelector(getActiveSlide);
+	const canUndo = useSelector(getCanUndo);
+	const canRedo = useSelector(getCanRedo);
 	const addImage = useAddImageToSlide(activeSlide);
 	const { inputRef: imageInput, openFilePicker, handleFileChange } = useImageInput(addImage);
 	const { exportToPdf, isExporting, error: exportError } = usePdfExport();
 
-	function save() {
+	if (!presentation) return null;
+
+	function save(presentation: Presentation) {
 		const blob = new Blob([savePresentation(presentation)], { type: 'application/json' });
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement('a');
@@ -47,8 +46,8 @@ function Toolbar({ presentation, onPreview, canUndo, canRedo, onUndo, onRedo }: 
 				/>
 			</div>
 			<div className={styles.actions}>
-				<Button text="↩" variant="secondary" onClick={onUndo} disabled={!canUndo} />
-				<Button text="↪" variant="secondary" onClick={onRedo} disabled={!canRedo} />
+				<Button text="↩" variant="secondary" onClick={() => dispatch(undo())} disabled={!canUndo} />
+				<Button text="↪" variant="secondary" onClick={() => dispatch(redo())} disabled={!canRedo} />
 				<Button text="＋ Слайд" variant="secondary" onClick={() => dispatch(addSlide({ slideName: 'Новый слайд' }))} />
 				<input
 					ref={imageInput}
@@ -57,14 +56,14 @@ function Toolbar({ presentation, onPreview, canUndo, canRedo, onUndo, onRedo }: 
 					accept="image/*"
 					onChange={handleFileChange}
 				/>
-				<Button text="Сохранить" variant="secondary" onClick={save} />
+				<Button text="Сохранить" variant="secondary" onClick={() => save(presentation)} />
 				<Button
 					text={isExporting ? 'Экспорт PDF…' : 'Экспорт PDF'}
 					variant="secondary"
 					onClick={() => void exportToPdf(presentation)}
 					disabled={isExporting}
 				/>
-				<Button text="Предпросмотр" variant="primary" onClick={onPreview} />
+				<Button text="Предпросмотр" variant="primary" onClick={() => dispatch(setPreviewMode(true))} />
 			</div>
 			{exportError && <p className={styles.exportError} role="alert">{exportError}</p>}
 		</header>

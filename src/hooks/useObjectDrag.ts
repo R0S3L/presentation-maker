@@ -3,7 +3,7 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 import type { SlideObject } from '../types/objects';
 import type { Slide } from '../types/slide';
 import { useAppDispatch } from '../store/hooks';
-import { beginHistoryTransaction, endHistoryTransaction } from '../store/slices/history';
+import { beginHistoryTransaction, endHistoryTransaction } from '../store/slices/historySlice';
 import { moveObjects } from '../store/slices/presentationSlice';
 
 type DragPosition = Pick<SlideObject, 'id' | 'x_coord' | 'y_coord'>;
